@@ -1,37 +1,45 @@
 # Hi, I'm Sobia 👋
 
-**Python Developer | Open-Source Contributor | Backend & Data Engineering**
+**Python & Backend Developer | Open-Source Contributor**
 
 I enjoy building practical software, learning from open-source communities, and improving my engineering skills through hands-on projects and collaboration.
 
 ## About Me
 
 - 🐍 Interested in Python development and open-source software.
-- 🧩 Exploring backend development and AI-powered applications.
-- 📊 Building and learning with data pipelines and databases.
+- ⚙️ Exploring backend APIs and full-stack application development.
+- 🤖 Learning to build AI-powered applications and document Q&A workflows.
+- 📊 Working with data pipelines, databases, and analysis tools.
 - 🧪 Practising testing, debugging, and maintainable code.
 - 🤝 Open to learning, collaboration, and meaningful contributions.
 
 ## Tech Stack
 
-- **Languages:** Python, JavaScript
-- **Backend & Web:** Node.js, Express, React
+- **Languages:** Python, JavaScript, PHP
+- **Frontend & Backend:** React, Node.js, Express, Laravel
 - **AI & Retrieval:** LangChain, OpenAI, Pinecone
 - **Data & Databases:** Apache Airflow, MongoDB, PostgreSQL
-- **Testing & Tools:** pytest, Git, GitHub
+- **Testing & Tools:** pytest, PHPUnit, Git, GitHub
 
-## Featured Projects
+## Selected Projects
 
-### [Chatbot LangChain](https://github.com/sobia113/Chatbot_langchain)
-A full-stack chatbot project with separate React frontend and Node.js backend. The backend dependencies include LangChain, OpenAI, Pinecone, and document-processing tools.
+### [Booking Module — Frontend](https://github.com/sobia113/Booking_Module) · [Backend API](https://github.com/sobia113/Booking_Module-Backend)
+A React frontend and Laravel API project for authentication and order management. The code includes login, order creation and editing, order listing, filtering, pagination, and API integration.
 
-### [ETL Pipeline with Airflow, MongoDB & PostgreSQL](https://github.com/sobia113/ETL-Pipeline-with-Airflow-MongoDB-and-PostgreSQL)
-An educational ETL project that uses Apache Airflow to orchestrate extraction and transformation of data with Python, then loads it into MongoDB and PostgreSQL.
+### [Data Analysis Notebook](https://github.com/sobia113/DataAnalysisNotebook)
+A Jupyter Notebook project for practising data analysis and related data-science workflows.
+
+### [Document Q&A Chatbot — Work in Progress](https://github.com/sobia113/Chatbot_langchain)
+An in-progress React and Node.js project exploring document upload and question-answering with LangChain and vector search.
+
+### [ETL Pipeline — Learning Fork](https://github.com/sobia113/ETL-Pipeline-with-Airflow-MongoDB-and-PostgreSQL)
+A forked learning project exploring an Airflow-orchestrated ETL workflow with Python, MongoDB, and PostgreSQL. Original repository: [abdellah-idris/ETL-Pipeline-with-Airflow-MongoDB-and-PostgreSQL](https://github.com/abdellah-idris/ETL-Pipeline-with-Airflow-MongoDB-and-PostgreSQL).
 
 ## Open-Source Contributions
 
-- [CommonCode PR #114](https://github.com/aboutcode-org/commoncode/pull/114) — Fixes deprecated `datetime.utcnow()` usage in time utilities and tests. *(Open)*
-- [CommonCode PR #115](https://github.com/aboutcode-org/commoncode/pull/115) — Refactors resource tests using pytest parametrization and a reusable fixture. *(Open)*
+- [Legerity PR #285](https://github.com/MADE-Apps/legerity/pull/285) — Made W3Schools cookie-banner acceptance optional in web tests. **Merged.**
+- [CommonCode PR #114](https://github.com/aboutcode-org/commoncode/pull/114) — Fixes deprecated `datetime.utcnow()` usage in time utilities and tests. **Open.**
+- [CommonCode PR #115](https://github.com/aboutcode-org/commoncode/pull/115) — Refactors resource tests using pytest parametrization and a reusable fixture. **Open.**
 
 ## Currently Focused On
 
