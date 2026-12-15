@@ -17,7 +17,7 @@ I enjoy building practical software, learning from open-source communities, and 
 
 - **Languages:** Python, JavaScript, PHP
 - **Frontend & Backend:** React, Node.js, Express, Laravel
-- **AI & Retrieval:** LangChain, OpenAI, Pinecone
+- **AI & Retrieval:** LangChain, Pinecone, Groq
 - **Data & Databases:** Apache Airflow, MongoDB, PostgreSQL
 - **Testing & Tools:** pytest, PHPUnit, Git, GitHub
 
@@ -34,6 +34,14 @@ An in-progress React and Node.js project exploring document upload and question-
 
 ### [ETL Pipeline — Learning Fork](https://github.com/sobia113/ETL-Pipeline-with-Airflow-MongoDB-and-PostgreSQL)
 A forked learning project exploring an Airflow-orchestrated ETL workflow with Python, MongoDB, and PostgreSQL. Original repository: [abdellah-idris/ETL-Pipeline-with-Airflow-MongoDB-and-PostgreSQL](https://github.com/abdellah-idris/ETL-Pipeline-with-Airflow-MongoDB-and-PostgreSQL).
+
+## Web Projects
+
+- [Tech2Learn](https://github.com/sobia113/Tech2Learn) — Static website concept for a technology learning community, with services, about, team, and contact sections.
+- [Netflix UI Clone](https://github.com/sobia113/Netflix---clone) — Front-end streaming-platform interface practice project with a landing page and movie-browsing page.
+- [Weather App](https://github.com/sobia113/Weather-app) — React and Vite app for city weather lookup and browser-based location detection.
+- [Map Marker](https://github.com/sobia113/Map) — Legacy React prototype for address search, map markers, and saved favorite locations.
+- [IT Industry Website](https://github.com/sobia113/IT_Industry) — Static Bootstrap-based business website concept for technology and financial-services solutions.
 
 ## Open-Source Contributions
 
