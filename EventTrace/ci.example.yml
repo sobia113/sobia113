@@ -16,3 +16,5 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: node edge/build.js
+      - run: node --test edge/verify.js

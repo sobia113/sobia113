@@ -33,4 +33,7 @@ test("viewer access, operator authentication and duplicate retry", async (t) => 
   const retry = () => post(route, { reason: "reset test" }, token);
   assert.equal((await retry()).status, 202);
   assert.equal((await retry()).status, 409);
+  for (let i = 0; i < 10; i++)
+    assert.equal((await post("session", { key: "wrong" })).status, 403);
+  assert.equal((await post("session", { key: "wrong" })).status, 429);
 });

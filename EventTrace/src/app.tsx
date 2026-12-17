@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
@@ -15,19 +15,9 @@ import {
   Server,
   Workflow,
 } from "lucide-react";
-type Row = {
-  id: string;
-  status: string;
-  at: number;
-  amount: number;
-  order: string;
-  error: string | null;
-  spans: { name: string; state: string; ms: number }[];
-  history: { at: number; status: string; reason: string; actor: string }[];
-};
-const time = (n: number) => new Date(n).toISOString().slice(11, 19);
-const duration = (r: Row) =>
-  r.spans.reduce((n, s) => n + (s.state === "Skipped" ? 0 : s.ms), 0);
+import { type Row, time, duration } from "./model";
+import { TraceDetail } from "./TraceDetail";
+const hosted = document.documentElement.dataset.runtime === "edge";
 function App() {
   const [rows, set] = useState<Row[]>([]),
     [selected, select] = useState(""),
@@ -39,19 +29,28 @@ function App() {
     [mode, configure] = useState(""),
     [live, connect] = useState(false),
     [pending, lock] = useState(false);
+  const [offline, markOffline] = useState(false);
+  const generation = useRef(0);
   async function refresh() {
+    const request = ++generation.current;
     try {
       const d = await (
         await fetch("/api/traces", { cache: "no-store" })
       ).json();
+      if (request !== generation.current) return;
+      markOffline(false);
       set(d.rows);
       configure(d.mode + " · " + d.transport);
     } catch {
-      warn("Could not load traces. Check the server.");
+      if (request === generation.current) markOffline(true);
     }
   }
   useEffect(() => {
     refresh();
+    if (hosted) {
+      const timer = setInterval(refresh, 5000);
+      return () => clearInterval(timer);
+    }
     function open() {
       const socket = new WebSocket(location.origin.replace(/^http/, "ws"));
       socket.onopen = () => {
@@ -86,12 +85,16 @@ function App() {
     warn("");
     const data = new FormData(e.currentTarget);
     try {
-      const session = await fetch("/api/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: data.get("key") }),
-      });
-      if (!session.ok) throw Error("Check the operator key.");
+      let authorization = "";
+      if (!hosted) {
+        const session = await fetch("/api/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key: data.get("key") }),
+        });
+        if (!session.ok) throw Error("Check the operator key.");
+        authorization = "Bearer " + (await session.json()).token;
+      }
       const replay = modal === "Replay";
       const response = await fetch(
         "/api/" + (replay ? "replay/" + modalId : "simulate"),
@@ -99,7 +102,7 @@ function App() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: "Bearer " + (await session.json()).token,
+            Authorization: authorization,
           },
           body: JSON.stringify({
             reason: data.get("reason"),
@@ -143,6 +146,7 @@ function App() {
               return (
                 <button
                   key={t}
+                  aria-pressed={tab === t}
                   className={tab === t ? "active" : ""}
                   onClick={() => view(t)}
                 >
@@ -164,7 +168,15 @@ function App() {
             <h1>{tab === "Explorer" ? "Trace explorer" : tab}</h1>
           </div>
           <div className="flex items-center gap-5">
-            <small>{live ? "🟢 Connected" : "Reconnecting…"}</small>
+            <small>
+              {offline
+                ? "Offline"
+                : hosted
+                  ? "Auto-refresh · 5s"
+                  : live
+                    ? "Connected"
+                    : "Reconnecting…"}
+            </small>
             <button
               className="primary"
               onClick={() => {
@@ -177,6 +189,11 @@ function App() {
             </button>
           </div>
         </div>
+        {offline && (
+          <p role="alert">
+            Snapshot unavailable. <button onClick={refresh}>Retry</button>
+          </p>
+        )}
         {error && !modal && <p role="alert">{error}</p>}
         {tab === "Explorer" ? (
           <>
@@ -240,6 +257,7 @@ function App() {
                   <label className="flex items-center gap-2 grow">
                     <Search />
                     <input
+                      aria-label="Search traces"
                       placeholder="Find trace, order or error"
                       value={query}
                       onChange={(e) => search(e.target.value)}
@@ -287,94 +305,14 @@ function App() {
                 </div>
               </section>
               {row && (
-                <section className="detail">
-                  <div className="flex items-center justify-between">
-                    <h3>{row.order}</h3>
-                    <em className={row.status}>{row.status}</em>
-                  </div>
-                  <code>
-                    {row.id} &nbsp; / &nbsp; PKR{" "}
-                    {row.amount.toLocaleString("en-US")}
-                  </code>
-                  {row.error && (
-                    <p>
-                      <CircleAlert /> {row.error}
-                    </p>
-                  )}
-                  <h4>Original service path</h4>
-                  {row.spans.map((s, i) => (
-                    <div className={"span " + s.state} key={s.name}>
-                      <i>
-                        {s.state === "Failed" ? (
-                          <X />
-                        ) : s.state === "Passed" ? (
-                          <Check />
-                        ) : (
-                          "–"
-                        )}
-                      </i>
-                      {s.name}
-                      <div className="track">
-                        <div
-                          style={{
-                            marginLeft:
-                              (row.spans
-                                .slice(0, i)
-                                .reduce(
-                                  (n, x) =>
-                                    n + (x.state === "Skipped" ? 0 : x.ms),
-                                  0,
-                                ) /
-                                duration(row)) *
-                                100 +
-                              "%",
-                            width:
-                              s.state === "Skipped"
-                                ? 0
-                                : (s.ms / duration(row)) * 100 + "%",
-                          }}
-                        />
-                      </div>
-                      <code>
-                        {s.state === "Skipped" ? "Skipped" : s.ms + " ms"}
-                      </code>
-                    </div>
-                  ))}
-                  {row.status === "Failed" && (
-                    <button
-                      className="primary w-full mt-5"
-                      onClick={() => {
-                        target(row.id);
-                        warn("");
-                        show("Replay");
-                      }}
-                    >
-                      <RotateCw />
-                      Replay event
-                    </button>
-                  )}
-                  {row.history.map((h) => (
-                    <div className="entry" key={h.status}>
-                      <b>{h.status}</b> · {time(h.at)} UTC
-                      <br />
-                      {h.reason}
-                    </div>
-                  ))}
-                  <details>
-                    <summary>Event payload</summary>
-                    <pre>
-                      {JSON.stringify(
-                        {
-                          order: row.order,
-                          amount: row.amount,
-                          currency: "PKR",
-                        },
-                        null,
-                        2,
-                      )}
-                    </pre>
-                  </details>
-                </section>
+                <TraceDetail
+                  row={row}
+                  onRetry={() => {
+                    target(row.id);
+                    warn("");
+                    show("Replay");
+                  }}
+                />
               )}
             </div>
           </>
@@ -396,7 +334,6 @@ function App() {
                     <Server />
                     {s.name}
                     <small className="ml-auto">{count} original timeouts</small>
-                    <ArrowUpRight />
                   </button>
                 );
               })
@@ -419,7 +356,6 @@ function App() {
                       {h.row.order}
                       <em className={h.status}>{h.status}</em>
                       {h.actor} · {h.reason}
-                      <ArrowUpRight />
                     </button>
                   ))}
               </>
@@ -433,7 +369,15 @@ function App() {
       </main>
       {modal && (
         <div className="overlay">
-          <form onSubmit={submit}>
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-label={modal + " event"}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") show("");
+            }}
+            onSubmit={submit}
+          >
             <h3>{modal} event</h3>
             {modal === "Replay" ? (
               <>
@@ -444,6 +388,7 @@ function App() {
                 <label>
                   Reason for replay
                   <input
+                    autoFocus
                     name="reason"
                     required
                     minLength={5}
@@ -455,7 +400,7 @@ function App() {
             ) : (
               <label>
                 Simulated outcome
-                <select name="outcome">
+                <select autoFocus name="outcome">
                   <option>Failed</option>
                   <option>Passed</option>
                 </select>

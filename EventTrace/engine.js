@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 export const services = [
   "Gateway",
   "Orders",
@@ -14,7 +13,7 @@ export function simulate(i, fail, at = Date.now()) {
     state: k === stop ? "Failed" : stop >= 0 && k > stop ? "Skipped" : "Passed",
   }));
   return {
-    id: "tr_" + randomUUID().slice(0, 8),
+    id: "tr_" + crypto.randomUUID().replaceAll("-", "").slice(0, 20),
     at,
     spans,
     status: fail ? "Failed" : "Passed",
@@ -25,6 +24,7 @@ export function simulate(i, fail, at = Date.now()) {
   };
 }
 export function transition(row, action, reason, actor) {
+  if (!["queue", "complete"].includes(action)) return null;
   if (!row || row.status !== (action === "queue" ? "Failed" : "Queued"))
     return null;
   const status = action === "queue" ? "Queued" : "Recovered";

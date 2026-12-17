@@ -365,3 +365,45 @@ form select {
     max-height: 310px;
   }
 }
+body {
+  font-size: 1rem;
+}
+small,
+code {
+  font-size: 0.875rem;
+}
+.download {
+  font-size: 0.875rem;
+  color: #314ebb;
+  padding: 8px 0;
+}
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #4371df;
+  outline-offset: -3px;
+}
+.detail code,
+.entry {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .gridrow code {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .gridrow {
+    grid-template-columns: 1fr 1.2fr 1fr 1fr;
+  }
+  .span {
+    font-size: 14px;
+  }
+  .panel button code {
+    font-size: 12px;
+  }
+  .tools label {
+    min-width: 0;
+  }
+  header small {
+    font-size: 12px;
+  }
+}

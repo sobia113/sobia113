@@ -67,3 +67,20 @@ Run `npm test` for workflow, access checks and a 25-request race. The five servi
 Built with AI assistance as a portfolio sandbox.
 
 An optional GitHub Actions template is included in ci.example.yml. To activate it, place it in the repository root under .github/workflows/eventtrace.yml.
+
+## Edge deployment and verification
+
+The hosted edition uses the same React client and state machine with a separate Worker API. It uses the hosting platform’s private access boundary. Anyone with site access can run simulations. It does not use the Express operator key. The UI polls every five seconds. Synthetic events persist in D1, so avoid private information in retry reasons.
+
+In this edition one conditional SQL write stores both the replay decision and simulated acknowledgement. There is no Kafka consumer on the edge. The JSON download contains the original spans and the complete retry history for the selected trace.
+
+After the normal build, run:
+
+```sh
+node edge/build.js
+node --test edge/verify.js
+```
+
+The build embeds the browser bundle and CSS into out/index.mjs. Deploy it as a Worker with a D1 binding named DB and apply edge/0001.sql as a migration before use. Run only behind private access controls. The SQL tests use Node SQLite to exercise the same statements locally, including 25 competing requests for a single failure. They do not test the remote D1 service.
+
+The Express edition limits unsuccessful operator logins per IP within a one-minute window. Counters are process-local. Use a trusted identity provider and shared limits before exposing any API publicly.

@@ -9,6 +9,14 @@ const db = await storage(),
   app = express(),
   secret = randomUUID();
 const key = process.env.OPERATOR_KEY;
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("Cache-Control", "no-store");
+  next();
+});
+const attempts = new Map();
+setInterval(() => attempts.clear(), 60000).unref();
 app.use(express.static("public"), express.json({ limit: "4kb" }));
 const server = http.createServer(app);
 const ws = new WebSocketServer({ server, maxPayload: 256 });
@@ -24,6 +32,9 @@ app.get("/api/traces", async (req, res) =>
 );
 app.post("/api/session", (req, res) => {
   if (!req.is("json")) return res.sendStatus(415);
+  const count = (attempts.get(req.ip) || 0) + 1;
+  if (key && count > 10) return res.sendStatus(429);
+  attempts.set(req.ip, count);
   const input = Buffer.from(String(req.body?.key || ""));
   if (
     key &&
@@ -31,11 +42,14 @@ app.post("/api/session", (req, res) => {
       !timingSafeEqual(input, Buffer.from(key)))
   )
     return res.sendStatus(403);
+  attempts.delete(req.ip);
   res.json({
     token: jwt.sign({ role: "operator" }, secret, { expiresIn: "1h" }),
   });
 });
 app.use("/api", (req, res, next) => {
+  if (!req.headers.authorization?.startsWith("Bearer "))
+    return res.sendStatus(401);
   try {
     if (
       jwt.verify(req.headers.authorization?.slice(7), secret).role ===
@@ -118,3 +132,18 @@ server.listen(
   Number(process.env.PORT || 3030),
   process.env.CONTAINER ? "0.0.0.0" : "127.0.0.1",
 );
+app.use((error, req, res, next) => {
+  const status =
+    error.status === 400 || error.status === 413 ? error.status : 500;
+  console.error(
+    JSON.stringify({
+      at: new Date().toISOString(),
+      status,
+      method: req.method,
+      type: error.name,
+    }),
+  );
+  res.status(status).json({
+    error: status === 500 ? "Service unavailable" : "Invalid request",
+  });
+});

@@ -2,3 +2,4 @@ node_modules/
 .env
 public/app.js
 public/style.css
+out/

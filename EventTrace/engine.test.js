@@ -26,3 +26,7 @@ test("only one concurrent replay wins", async () => {
   );
   assert.equal(results.filter(Boolean).length, 1);
 });
+test("unknown actions cannot acknowledge a retry", () => {
+  const queued = transition(simulate(0, true), "queue", "manual", "operator");
+  assert.equal(transition(queued, "unexpected", "reason", "actor"), null);
+});
