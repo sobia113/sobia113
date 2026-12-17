@@ -1,0 +1,30 @@
+services:
+  app:
+    build: .
+    restart: on-failure
+    ports: ["127.0.0.1:3030:3030"]
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379
+      BROKER: kafka:9092
+      OPERATOR_KEY: ${OPERATOR_KEY:?Set OPERATOR_KEY first}
+    depends_on: [mongo, redis, kafka]
+  mongo:
+    image: mongo:8
+    volumes: ["history:/data/db"]
+  redis:
+    image: redis:7-alpine
+  kafka:
+    image: apache/kafka:3.9.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+volumes:
+  history:
